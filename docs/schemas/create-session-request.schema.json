@@ -1,0 +1,674 @@
+{
+  "$id": "https://mobiletic.example/schemas/create-session-request.schema.json",
+  "title": "POST /api/v1/sessions request body",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "learnerId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{8,128}$"
+    },
+    "learnerTimezone": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "config": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "platform_guide",
+            "course_tutor"
+          ]
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+        },
+        "persona": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "role": {
+              "default": "AI tutor",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "tone": {
+              "default": "friendly",
+              "type": "string",
+              "enum": [
+                "friendly",
+                "formal",
+                "encouraging"
+              ]
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 600
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "interaction": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "voice": {
+              "default": true,
+              "type": "boolean"
+            },
+            "text": {
+              "default": true,
+              "type": "boolean"
+            },
+            "screenShare": {
+              "default": true,
+              "type": "boolean"
+            },
+            "camera": {
+              "default": false,
+              "type": "boolean"
+            },
+            "socraticStrictness": {
+              "default": "strict",
+              "type": "string",
+              "enum": [
+                "strict",
+                "balanced"
+              ]
+            },
+            "maxHintsPerExercise": {
+              "default": 3,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "roleplay": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "scenario": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "tutorRole": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "learnerRole": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              },
+              "required": [
+                "enabled"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "avatar": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "default": true,
+              "type": "boolean"
+            },
+            "provider": {
+              "default": "auto",
+              "type": "string",
+              "enum": [
+                "auto",
+                "google_live_avatar",
+                "local"
+              ]
+            },
+            "presetId": {
+              "default": "mira",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            },
+            "accentColor": {
+              "default": "#7C3AED",
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "portraitUrl": {
+              "type": "string",
+              "pattern": "^\\/avatars\\/[A-Za-z0-9_-]{1,64}\\.(png|jpe?g|webp)$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "activities": {
+          "type": "object",
+          "properties": {
+            "courseActivityId": {
+              "type": "string",
+              "maxLength": 512,
+              "pattern": "^https?:\\/\\/[^\\s]+$"
+            },
+            "exerciseActivityIds": {
+              "default": {},
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 512,
+                "pattern": "^https?:\\/\\/[^\\s]+$"
+              }
+            }
+          },
+          "required": [
+            "courseActivityId"
+          ],
+          "additionalProperties": false
+        },
+        "callback": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "maxLength": 512,
+              "pattern": "^https?:\\/\\/[^\\s]+$"
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "additionalProperties": false
+        },
+        "session": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "maxDurationMinutes": {
+              "default": 30,
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 120
+            },
+            "launchTtlSeconds": {
+              "default": 120,
+              "type": "integer",
+              "minimum": 30,
+              "maximum": 600
+            },
+            "masteryThreshold": {
+              "default": 0.8,
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 1
+            },
+            "maxAttemptsPerExercise": {
+              "default": 10,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "mode",
+        "language",
+        "persona",
+        "activities",
+        "callback"
+      ],
+      "additionalProperties": false
+    },
+    "content": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "schemaVersion": {
+              "type": "string",
+              "const": "1.0"
+            },
+            "kind": {
+              "type": "string",
+              "const": "course"
+            },
+            "course": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "objectives": {
+                  "minItems": 1,
+                  "maxItems": 20,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  }
+                },
+                "modules": {
+                  "default": [],
+                  "maxItems": 30,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "summary": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000
+                      },
+                      "keyPoints": {
+                        "default": [],
+                        "maxItems": 20,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "summary"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "exercises": {
+                  "default": [],
+                  "maxItems": 30,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "prompt": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4000
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "short_answer",
+                          "code_review",
+                          "roleplay"
+                        ]
+                      },
+                      "difficulty": {
+                        "default": "medium",
+                        "type": "string",
+                        "enum": [
+                          "easy",
+                          "medium",
+                          "hard"
+                        ]
+                      },
+                      "concepts": {
+                        "default": [],
+                        "maxItems": 10,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+                        }
+                      },
+                      "hints": {
+                        "default": [],
+                        "maxItems": 10,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 400
+                        }
+                      },
+                      "hidden": {
+                        "type": "object",
+                        "properties": {
+                          "solution": {
+                            "type": "object",
+                            "properties": {
+                              "answer": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "explanation": {
+                                "default": "",
+                                "type": "string",
+                                "maxLength": 2000
+                              }
+                            },
+                            "required": [
+                              "answer"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "rubric": {
+                            "type": "object",
+                            "properties": {
+                              "criteria": {
+                                "minItems": 1,
+                                "maxItems": 20,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+                                    },
+                                    "description": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 300
+                                    },
+                                    "points": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 100
+                                    },
+                                    "match": {
+                                      "oneOf": [
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "const": "number"
+                                            },
+                                            "value": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "value"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "const": "numbers_in_order"
+                                            },
+                                            "values": {
+                                              "minItems": 1,
+                                              "maxItems": 10,
+                                              "type": "array",
+                                              "items": {
+                                                "type": "number"
+                                              }
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "values"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "const": "keywords"
+                                            },
+                                            "anyOf": {
+                                              "minItems": 1,
+                                              "maxItems": 40,
+                                              "type": "array",
+                                              "items": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 80
+                                              }
+                                            },
+                                            "minMatches": {
+                                              "default": 1,
+                                              "type": "integer",
+                                              "minimum": 1,
+                                              "maximum": 9007199254740991
+                                            }
+                                          },
+                                          "required": [
+                                            "kind",
+                                            "anyOf"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      ]
+                                    },
+                                    "tutorFeedback": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 300
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "description",
+                                    "points",
+                                    "match",
+                                    "tutorFeedback"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "masteryThreshold": {
+                                "type": "number",
+                                "minimum": 0.5,
+                                "maximum": 1
+                              }
+                            },
+                            "required": [
+                              "criteria"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "solution",
+                          "rubric"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "prompt",
+                      "type",
+                      "hidden"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "title",
+                "description",
+                "objectives"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "kind",
+            "course"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schemaVersion": {
+              "type": "string",
+              "const": "1.0"
+            },
+            "kind": {
+              "type": "string",
+              "const": "platform_guide"
+            },
+            "guide": {
+              "type": "object",
+              "properties": {
+                "platformName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "sections": {
+                  "minItems": 1,
+                  "maxItems": 30,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "steps": {
+                        "minItems": 1,
+                        "maxItems": 20,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 400
+                        }
+                      },
+                      "faq": {
+                        "default": [],
+                        "maxItems": 20,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "question": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 300
+                            },
+                            "answer": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            }
+                          },
+                          "required": [
+                            "question",
+                            "answer"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "steps"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "platformName",
+                "title",
+                "description",
+                "sections"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "kind",
+            "guide"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "required": [
+    "learnerId",
+    "config",
+    "content"
+  ],
+  "additionalProperties": false
+}

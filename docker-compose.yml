@@ -1,0 +1,42 @@
+# Production-like local stack:  docker compose up --build
+#   Demo LMS  → http://localhost:8080      Tutor → http://localhost:8081
+# Secrets come from .env (run `npm run setup` first). Nothing secret is baked into images (.dockerignore).
+services:
+  api:
+    build: { context: ., dockerfile: deploy/Dockerfile, target: node-runtime }
+    command: ["npx", "tsx", "apps/api/src/server.ts"]
+    env_file: .env
+    environment:
+      API_HOST: 0.0.0.0
+      # The API is only reachable from Caddy on the private compose network (no published port):
+      # trust that network so rate limits apply per learner IP (the X-Forwarded-For entry Caddy sets).
+      TRUST_PROXY: uniquelocal
+      TUTOR_PUBLIC_URL: http://localhost:8081
+      XAPI_OUTBOX_FILE: /data/xapi-outbox.json
+      PROGRESSION_DB_FILE: /data/progression.db
+    volumes:
+      - api-data:/data
+    restart: unless-stopped
+
+  lms-server:
+    build: { context: ., dockerfile: deploy/Dockerfile, target: node-runtime }
+    command: ["npx", "tsx", "apps/demo-lms/server/index.ts"]
+    env_file: .env
+    environment:
+      LMS_HOST: 0.0.0.0
+      LMS_TUTOR_API_URL: http://api:4000
+      LMS_PUBLIC_CALLBACK_URL: http://lms-server:3000/lms-api/xapi/statements
+    restart: unless-stopped
+
+  web:
+    build: { context: ., dockerfile: deploy/Dockerfile, target: web }
+    environment:
+      EMBED_ORIGINS: http://localhost:8080
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    depends_on: [api, lms-server]
+    restart: unless-stopped
+
+volumes:
+  api-data:

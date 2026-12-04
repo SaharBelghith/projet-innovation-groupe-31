@@ -1,0 +1,61 @@
+<!doctype html>
+<!--
+  Minimal, framework-free host integration (proof that the tutor modal works in any web page).
+  The page asks ITS OWN backend for a launch URL (the host API key never reaches the browser),
+  then opens the URL in an iframe that delegates microphone, camera and screen capture.
+  The page's origin must be listed in the host's allowedEmbedOrigins (CSP frame-ancestors).
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plain HTML host page</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 32px; color: #121826; background: #f6f7f9; }
+      button { height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: #121826; color: #fff; font: inherit; cursor: pointer; }
+      .overlay { position: fixed; inset: 0; background: rgba(18, 24, 38, 0.6); display: none; align-items: center; justify-content: center; padding: 16px; }
+      .overlay.open { display: flex; }
+      .modal { width: 100%; max-width: 1100px; height: 100%; max-height: 820px; background: #fff; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+      .bar { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid #e6e8ec; }
+      .bar button { background: transparent; color: #667085; height: 32px; }
+      iframe { flex: 1; width: 100%; border: 0; }
+    </style>
+  </head>
+  <body>
+    <h1>Any web page</h1>
+    <p>No framework, no build step: one button, one fetch to the host backend, one iframe.</p>
+    <button id="open">Talk to AI tutor</button>
+    <p id="status" role="status"></p>
+
+    <div class="overlay" id="overlay">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="AI tutor">
+        <div class="bar"><strong>AI video tutor</strong><button id="close" aria-label="Close tutor">Close</button></div>
+        <iframe id="tutor" title="AI Video Tutor" allow="microphone; camera; display-capture" referrerpolicy="no-referrer"></iframe>
+      </div>
+    </div>
+
+    <script>
+      let sessionId;
+      const $ = (id) => document.getElementById(id);
+      $("open").onclick = async () => {
+        $("status").textContent = "Preparing a secure tutor session…";
+        const r = await fetch("/lms-api/tutor-sessions", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ mode: "course_tutor", timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+        });
+        const b = await r.json();
+        if (!r.ok) return ($("status").textContent = b.error || "Could not start the tutor.");
+        sessionId = b.sessionId;
+        $("tutor").src = b.launchUrl; // temporary, single-use URL — the only thing the browser receives
+        $("overlay").classList.add("open");
+        $("status").textContent = "";
+      };
+      $("close").onclick = () => {
+        if (sessionId) fetch(`/lms-api/tutor-sessions/${sessionId}/end`, { method: "POST" });
+        $("overlay").classList.remove("open");
+        $("tutor").src = "about:blank";
+      };
+    </script>
+  </body>
+</html>

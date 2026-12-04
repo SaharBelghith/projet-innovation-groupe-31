@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "platform_guide",
+  "guide": {
+    "platformName": "Mobiletic Academy",
+    "title": "Getting around Mobiletic Academy",
+    "description": "How to find courses, follow your progress and get help on the platform.",
+    "sections": [
+      {
+        "id": "find-course",
+        "title": "Finding and opening a course",
+        "steps": [
+          "Open the Dashboard from the left sidebar.",
+          "Each card shows a course and your progress; click Open course.",
+          "Inside a course, modules are listed on the left and the current lesson in the centre."
+        ],
+        "faq": [{ "question": "Where are my courses?", "answer": "All enrolled courses are on the Dashboard." }]
+      },
+      {
+        "id": "progress",
+        "title": "Following your progress",
+        "steps": [
+          "Open Learning records in the sidebar to see every tracked learning event.",
+          "Mastered exercises are marked with a green badge in the course page."
+        ]
+      },
+      {
+        "id": "tutor",
+        "title": "Using the AI tutor",
+        "steps": [
+          "Click Talk to AI Tutor on an exercise.",
+          "Allow microphone access when your browser asks, or type in the chat box.",
+          "Use Share screen to show your work; the tutor never records audio or video."
+        ]
+      }
+    ]
+  }
+}

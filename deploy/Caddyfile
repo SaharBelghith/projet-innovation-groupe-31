@@ -1,0 +1,41 @@
+# Local container setup uses plain HTTP on localhost ports (browsers treat localhost as a secure context,
+# so microphone and screen sharing still work). For production, replace ":8081" / ":8080" with your
+# domains (e.g. tutor.example.com / lms.example.com) and delete "auto_https off": Caddy then obtains
+# and renews Let's Encrypt certificates automatically.
+{
+	auto_https off
+}
+
+# ── Tutor iframe app + Tutor API ─────────────────────────────
+:8081 {
+	encode gzip
+	header {
+		# Only registered host platforms may embed the tutor.
+		Content-Security-Policy "frame-ancestors 'self' {$EMBED_ORIGINS}; default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; worker-src 'self' blob:"
+		Referrer-Policy "no-referrer"
+		X-Content-Type-Options "nosniff"
+		Permissions-Policy "microphone=(self), camera=(self), display-capture=(self)"
+		-Server
+	}
+	handle /api/* {
+		reverse_proxy api:4000
+	}
+	handle {
+		root * /srv/tutor
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+# ── Demo LMS (stands in for any host platform) ──────────────
+:8080 {
+	encode gzip
+	handle /lms-api/* {
+		reverse_proxy lms-server:3000
+	}
+	handle {
+		root * /srv/lms
+		try_files {path} /index.html
+		file_server
+	}
+}

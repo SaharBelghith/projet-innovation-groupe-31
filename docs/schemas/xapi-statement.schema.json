@@ -1,0 +1,256 @@
+{
+  "$id": "https://mobiletic.example/schemas/xapi-statement.schema.json",
+  "title": "xAPI 1.0.3 statement (tutor subset)",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "actor": {
+      "type": "object",
+      "properties": {
+        "objectType": {
+          "type": "string",
+          "const": "Agent"
+        },
+        "account": {
+          "type": "object",
+          "properties": {
+            "homePage": {
+              "type": "string",
+              "pattern": "^https?:\\/\\/[^\\s]+$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "homePage",
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "objectType",
+        "account"
+      ],
+      "additionalProperties": false
+    },
+    "verb": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": [
+            "http://adlnet.gov/expapi/verbs/launched",
+            "http://adlnet.gov/expapi/verbs/answered",
+            "http://adlnet.gov/expapi/verbs/mastered",
+            "http://adlnet.gov/expapi/verbs/completed"
+          ]
+        },
+        "display": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "display"
+      ],
+      "additionalProperties": false
+    },
+    "object": {
+      "type": "object",
+      "properties": {
+        "objectType": {
+          "type": "string",
+          "const": "Activity"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^https?:\\/\\/[^\\s]+$"
+        },
+        "definition": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "description": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "type": {
+              "type": "string",
+              "pattern": "^https?:\\/\\/[^\\s]+$"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "objectType",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "score": {
+          "type": "object",
+          "properties": {
+            "scaled": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+            },
+            "raw": {
+              "type": "number"
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "success": {
+          "type": "boolean"
+        },
+        "completion": {
+          "type": "boolean"
+        },
+        "duration": {
+          "type": "string",
+          "pattern": "^P(?!$)(\\d+Y)?(\\d+M)?(\\d+W)?(\\d+D)?(T(?=\\d)(\\d+H)?(\\d+M)?(\\d+(\\.\\d+)?S)?)?$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "registration": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "platform": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "language": {
+          "type": "string"
+        },
+        "contextActivities": {
+          "type": "object",
+          "properties": {
+            "parent": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "objectType": {
+                    "type": "string",
+                    "const": "Activity"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^https?:\\/\\/[^\\s]+$"
+                  }
+                },
+                "required": [
+                  "objectType",
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "grouping": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "objectType": {
+                    "type": "string",
+                    "const": "Activity"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^https?:\\/\\/[^\\s]+$"
+                  }
+                },
+                "required": [
+                  "objectType",
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "extensions": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^https?:\\/\\/[^\\s]+$"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "registration",
+        "platform"
+      ],
+      "additionalProperties": false
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "version": {
+      "type": "string",
+      "const": "1.0.3"
+    }
+  },
+  "required": [
+    "id",
+    "actor",
+    "verb",
+    "object",
+    "context",
+    "timestamp",
+    "version"
+  ],
+  "additionalProperties": false
+}

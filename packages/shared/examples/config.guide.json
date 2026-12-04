@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0",
+  "mode": "platform_guide",
+  "language": "en-US",
+  "persona": { "name": "Mira", "role": "Platform guide", "tone": "friendly" },
+  "interaction": { "voice": true, "text": true, "screenShare": true },
+  "avatar": { "enabled": true, "provider": "auto", "presetId": "mira", "accentColor": "#7C3AED" },
+  "activities": { "courseActivityId": "https://academy.example.com/help/platform-guide" },
+  "callback": { "url": "http://localhost:3000/lms-api/xapi/statements" },
+  "session": { "maxDurationMinutes": 15, "launchTtlSeconds": 120 }
+}

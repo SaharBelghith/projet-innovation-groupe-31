@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Executive Summary – Tuteur vidéo IA (Mobiletic)</title>
+<style>
+  @page { size: A4; margin: 9mm 12mm 8mm 12mm; }
+  :root { --navy:#1d3a4f; --teal:#17808e; --ink:#1f2933; --muted:#5b6670; --tint:#eaf3f5; --line:#b9d3d8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Times New Roman", Times, serif; color:var(--ink); font-size:9.5pt; line-height:1.24; background:#fff; }
+  .bar { background:var(--navy); color:#fff; display:flex; justify-content:space-between; align-items:center; padding:7px 14px; }
+  .bar h1 { margin:0; font-size:17pt; letter-spacing:2px; font-weight:bold; }
+  .bar .r { text-align:right; font-size:8.5pt; line-height:1.25; }
+  .bar .r b { font-size:9.5pt; letter-spacing:1px; }
+  h2.title { text-align:center; color:var(--teal); font-size:18pt; margin:6px 0 0; }
+  .subtitle { text-align:center; color:var(--muted); font-style:italic; font-size:10pt; margin-bottom:7px; }
+  table.info { width:100%; border-collapse:collapse; background:var(--tint); font-size:9.4pt; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  table.info td { padding:3px 8px; width:50%; vertical-align:top; }
+  .pitch { background:var(--tint); border-left:4px solid var(--teal); padding:5px 10px; margin:7px 0 6px; font-size:9.9pt; }
+  .pitch .k { color:var(--teal); font-weight:bold; font-size:8.3pt; letter-spacing:1px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; column-gap:16px; }
+  .sec h3 { margin:6px 0 3px; color:var(--navy); font-size:10.6pt; letter-spacing:.8px; text-transform:uppercase; border-bottom:1.5px solid var(--teal); padding-bottom:1px; }
+  .sec h3 .n { color:var(--teal); margin-right:5px; }
+  .sec p { margin:0 0 3px; text-align:justify; }
+  .sec ul { margin:1px 0 3px; padding-left:15px; }
+  .sec li { margin:0 0 1px; text-align:justify; }
+  table.kpi { width:100%; border-collapse:collapse; font-size:9.3pt; margin:3px 0 2px; }
+  table.kpi th { background:var(--navy); color:#fff; text-align:left; padding:2px 6px; font-weight:bold; }
+  table.kpi td { padding:2px 6px; border-bottom:1px solid var(--line); }
+  table.kpi tr:nth-child(even) td { background:#f4f9fa; }
+  .ok { color:#1d7a46; font-weight:bold; } .warn { color:#b25e00; font-weight:bold; }
+  .src { font-size:7.8pt; color:var(--muted); margin-top:5px; border-top:1px solid var(--line); padding-top:2px; }
+  .fill { background:#fff3c4; padding:0 2px; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <h1>EXECUTIVE SUMMARY</h1>
+    <div class="r"><b>PROJET INNOVATION</b><br>École Centrale Casablanca · Année 2026–2027</div>
+  </div>
+
+  <h2 class="title">Tuteur vidéo IA temps réel pour l'e-learning</h2>
+  <div class="subtitle">Un tuteur vocal socratique, intégrable dans n'importe quelle plateforme de formation</div>
+
+  <table class="info">
+    <tr><td><b>Entreprise partenaire :</b> Mobiletic</td><td><b>Tuteur entreprise :</b> Mustapha El Atifi</td></tr>
+    <tr><td><b>Équipe :</b> <span class="fill">[Nom Prénom, Nom Prénom, …]</span></td><td><b>Tuteur ECC :</b> <span class="fill">[Nom]</span></td></tr>
+  </table>
+
+  <div class="pitch">
+    <div class="k">LE PROJET EN UNE PHRASE</div>
+    <b>Notre tuteur vidéo IA</b> permet aux <b>apprenants des plateformes e-learning</b> d'<b>être accompagnés à la voix, en temps réel, sans jamais recevoir la réponse</b> grâce à <b>Gemini Live et une architecture où solutions et scores restent sur le serveur</b>, contrairement aux <b>chatbots textuels qui donnent la solution et ne rendent pas compte des acquis</b>.
+  </div>
+
+  <div class="grid">
+    <div class="sec">
+      <h3><span class="n">1</span>Contexte et problématique</h3>
+      <p><b>Mobiletic</b>, acteur suisse de la formation digitale, édite la plateforme e-learning mScriba (compatible SCORM et xAPI). En formation à distance, l'apprenant travaille seul face à des contenus asynchrones : quand il bloque, personne ne lui répond sur le moment ; il abandonne le module ou sollicite le support. Les assistants textuels aident peu : ils donnent souvent la réponse au lieu de faire réfléchir, et ne renvoient aucune trace fiable des acquis. Résultat : seuls <b>3,1 %</b> des apprenants ayant commencé un MOOC MITx/HarvardX en 2017-18 l'ont terminé [1].</p>
+      <p><b>Question :</b> <i>comment offrir un tuteur vidéo IA qui accompagne l'apprenant à la voix en temps réel, le guide sans donner les réponses et rend compte de sa progression en xAPI, sous la forme d'un service autonome intégrable par n'importe quelle plateforme web ?</i></p>
+    </div>
+    <div class="sec">
+      <h3><span class="n">2</span>Solution et innovation</h3>
+      <p>La plateforme hôte crée une session par API (token serveur) et ouvre le tuteur dans une fenêtre modale. L'apprenant <b>parle</b> au tuteur comme en visio ; celui-ci questionne, donne des indices et valide la compréhension.</p>
+      <ul>
+        <li><b>Dialogue vocal temps réel</b> (Gemini Live) : interruption, sous-titres, partage d'écran, reconnexion.</li>
+        <li><b>Tutorat socratique « par construction »</b> : l'IA ne reçoit <i>jamais</i> la solution ; elle n'a que deux outils serveur (indice, évaluation selon la grille).</li>
+        <li><b>Traçabilité xAPI</b> : <i>launched, answered, mastered, completed</i> signés HMAC, envoyés de serveur à serveur.</li>
+      </ul>
+      <p><b>Innovation :</b> la règle « ne pas donner la réponse » n'est pas une consigne contournable par injection de prompt, mais une <b>impossibilité structurelle</b> ; le service s'intègre à tout LMS avec une simple iframe, et la progression (XP, séries, défis) est calculée uniquement à partir d'événements serveur réels.</p>
+    </div>
+
+    <div class="sec">
+      <h3><span class="n">3</span>Démarche</h3>
+      <p>Analyse du cahier des charges Mobiletic (8 exigences, 7 livrables) → architecture → développement itératif en 8 étapes : socle (API, schémas, tuteur, xAPI, faux LMS), Gemini réel, progression, avatar, design, audit de chaque engagement, livraison.</p>
+      <p><b>Choix déterminant :</b> un <b>relais serveur</b> entre navigateur et Gemini plutôt qu'une connexion directe : clé d'IA, consignes, solutions et notation restent côté serveur, au prix d'une légère latence.</p>
+      <p><b>Difficulté :</b> l'avatar vidéo réaliste de Google (<i>Live Avatar</i>) s'est révélé réservé à Vertex AI, payant et sur accès. Nous avons conçu une architecture d'avatar indépendante du fournisseur : avatar illustré, clairement étiqueté, dont la bouche suit le volume réel de la voix ; l'adaptateur Google est prêt et s'active par configuration.</p>
+    </div>
+    <div class="sec">
+      <h3><span class="n">4</span>Valeur ajoutée</h3>
+      <ul>
+        <li><b>Apprenant :</b> une aide disponible 24 h/24, à la voix, qui fait réfléchir au lieu de donner la réponse – le tutorat individuel est l'un des leviers pédagogiques les plus puissants connus (effet « 2 sigma » [2]).</li>
+        <li><b>Plateforme cliente :</b> des résultats xAPI fiables (non falsifiables) dans son LRS, et moins de sollicitations du support.</li>
+        <li><b>Mobiletic :</b> un produit autonome revendable à tout LMS, intégré en <b>4 étapes</b> (une page HTML suffit), conforme RGPD : apprenant pseudonymisé, audio et vidéo jamais stockés.</li>
+      </ul>
+      <p><b>Déploiement :</b> offre SaaS de Mobiletic facturée par apprenant actif ou par session, d'abord en pilote auprès d'un client e-learning existant ; fichiers Docker + HTTPS déjà fournis.</p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h3><span class="n">5</span>Résultats et MVP</h3>
+    <p><b>Livrables fonctionnels :</b> API de session sécurisée, application tuteur (appel vidéo, voix temps réel), cas d'usage « Python : boucles et accumulateurs » (3 exercices), faux LMS affichant les statements, schémas JSON, documentation d'intégration. <b>Tests :</b> 61 tests automatisés et un scénario de bout en bout avec Gemini réel (refus de la réponse, résistance à l'injection, évaluation serveur, 4 statements reçus).</p>
+    <table class="kpi">
+      <tr><th>Indicateur</th><th>Objectif fixé</th><th>Résultat mesuré</th></tr>
+      <tr><td>Périmètre MVP demandé par Mobiletic</td><td>7 éléments</td><td class="ok">7 / 7 livrés et vérifiés</td></tr>
+      <tr><td>Fuite de solution vers le navigateur ou l'IA (injection incluse)</td><td>0</td><td class="ok">0 – session entière capturée ; 61/61 tests réussis</td></tr>
+      <tr><td>Délai message → première réponse du tuteur</td><td>&lt; 800 ms</td><td class="warn">831 ms (médiane, 12 mesures) – approché, non atteint</td></tr>
+    </table>
+  </div>
+
+  <div class="sec">
+    <h3><span class="n">6</span>Limites et prochaines étapes</h3>
+    <p><b>Non encore validé :</b> entrée micro et partage d'écran depuis le navigateur (implémentés, à tester manuellement) ; latence en voix réelle ; avatar vidéo Google (accès payant) ; sessions en mémoire (une seule instance) ; Gemini impose des utilisateurs majeurs.</p>
+    <p><b>Priorités :</b> ① valider micro et écran puis mesurer la latence vocale (région du serveur, outils non bloquants) ; ② pilote sur 2 à 4 semaines avec un vrai LMS et de vrais apprenants pour mesurer complétion et satisfaction ; ③ industrialiser : Redis/PostgreSQL pour plusieurs instances, déploiement HTTPS, décision sur l'accès Vertex AI selon le coût par session.</p>
+  </div>
+
+  <div class="src">[1] J. Reich &amp; J. Ruipérez-Valiente, « The MOOC pivot », <i>Science</i>, 363(6423), 2019. · [2] B. S. Bloom, « The 2 Sigma Problem », <i>Educational Researcher</i>, 13(6), 1984.</div>
+</body>
+</html>

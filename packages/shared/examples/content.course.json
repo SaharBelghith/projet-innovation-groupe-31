@@ -1,0 +1,260 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "course",
+  "course": {
+    "title": "Python Foundations: Loops & Accumulators",
+    "description": "An introductory programming module. You will learn how for-loops iterate over ranges and how to build a running total with the accumulator pattern.",
+    "objectives": [
+      "Predict the sequence of values produced by range(start, stop)",
+      "Trace a for-loop step by step",
+      "Use the accumulator pattern to compute a running total"
+    ],
+    "modules": [
+      {
+        "id": "m1-variables",
+        "title": "Variables and assignment",
+        "summary": "A variable is a name that refers to a value. Assignment with = evaluates the right-hand side first, then binds the name on the left to the result, so x = x + 1 reads the old value of x and stores the new one.",
+        "keyPoints": [
+          "The right-hand side of = is evaluated before the assignment happens",
+          "Re-assigning a variable replaces its previous value"
+        ]
+      },
+      {
+        "id": "m2-for-range",
+        "title": "For-loops and range()",
+        "summary": "A for-loop repeats its body once for every value of a sequence. range(start, stop) produces integers starting at start and stopping before stop: the stop value itself is never included.",
+        "keyPoints": [
+          "range(start, stop) includes start but excludes stop",
+          "The loop variable takes each value of the sequence in order",
+          "Tracing a loop in a table (iteration, variable values) helps predict its output"
+        ]
+      },
+      {
+        "id": "m3-accumulator",
+        "title": "The accumulator pattern",
+        "summary": "An accumulator is a variable initialised before a loop and updated at every iteration, for example total = total + i. After the loop it holds the combined result of all iterations.",
+        "keyPoints": [
+          "Initialise the accumulator before the loop (often to 0 for sums)",
+          "Update it inside the loop body",
+          "Use it after the loop, once all iterations are done"
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex1-trace-loop",
+        "title": "Exercise 1 — Trace the loop",
+        "type": "short_answer",
+        "difficulty": "easy",
+        "concepts": [
+          "for-loop"
+        ],
+        "prompt": "What does this program print? Explain how you got there.\n\ntotal = 0\nfor i in range(1, 5):\n    total = total + i\nprint(total)",
+        "hints": [
+          "Start by listing the values that i takes. Remember how range treats its stop value.",
+          "Make a small table with two columns: i and total. Fill one row per iteration.",
+          "total starts at 0 and grows by the current value of i at every iteration."
+        ],
+        "hidden": {
+          "solution": {
+            "answer": "10",
+            "explanation": "range(1, 5) yields 1, 2, 3, 4 (5 is excluded). total accumulates 0+1+2+3+4 = 10."
+          },
+          "rubric": {
+            "criteria": [
+              {
+                "id": "final-value",
+                "description": "States the correct printed value",
+                "points": 60,
+                "match": {
+                  "kind": "number",
+                  "value": 10
+                },
+                "tutorFeedback": "The printed value isn't right yet. Ask the learner to trace each iteration and write down total after each one."
+              },
+              {
+                "id": "range-excludes-stop",
+                "description": "Explains that range(1, 5) stops before 5",
+                "points": 20,
+                "match": {
+                  "kind": "keywords",
+                  "anyOf": [
+                    "1 2 3 4",
+                    "stops before",
+                    "excluded",
+                    "exclude*",
+                    "not included",
+                    "doesn't include",
+                    "does not include",
+                    "up to 4",
+                    "until 4",
+                    "to 4",
+                    "jusqu a 4",
+                    "exclu*",
+                    "pas inclus"
+                  ]
+                },
+                "tutorFeedback": "Ask the learner which values i actually takes, and whether the stop value of range is included."
+              },
+              {
+                "id": "accumulation",
+                "description": "Explains that total accumulates the values of i",
+                "points": 20,
+                "match": {
+                  "kind": "keywords",
+                  "anyOf": [
+                    "add*",
+                    "sum*",
+                    "accumul*",
+                    "plus",
+                    "running total",
+                    "ajout*",
+                    "somme",
+                    "additionn*",
+                    "cumul*"
+                  ]
+                },
+                "tutorFeedback": "Ask the learner what happens to total at each iteration of the loop."
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "ex2-fix-range",
+        "title": "Exercise 2 — Sum from 1 to 10",
+        "type": "short_answer",
+        "difficulty": "medium",
+        "concepts": [
+          "range-bounds"
+        ],
+        "prompt": "Change the range call in the previous program so that it adds up every integer from 1 to 10 inclusive. Which range call do you need, and why?",
+        "hints": [
+          "Think again about the stop value: is it included in the sequence?",
+          "If you want the last value of i to be 10, what must the stop value be?"
+        ],
+        "hidden": {
+          "solution": {
+            "answer": "range(1, 11)",
+            "explanation": "The stop value is excluded, so to include 10 the stop must be 11."
+          },
+          "rubric": {
+            "criteria": [
+              {
+                "id": "correct-bounds",
+                "description": "Gives start 1 and stop 11",
+                "points": 70,
+                "match": {
+                  "kind": "numbers_in_order",
+                  "values": [
+                    1,
+                    11
+                  ]
+                },
+                "tutorFeedback": "The bounds are not right yet. Ask the learner what the last value of i would be with their range call."
+              },
+              {
+                "id": "justification",
+                "description": "Justifies the stop value by the exclusive upper bound",
+                "points": 30,
+                "match": {
+                  "kind": "keywords",
+                  "anyOf": [
+                    "exclude*",
+                    "excluded",
+                    "not included",
+                    "stops before",
+                    "one more",
+                    "plus one",
+                    "doesn't include",
+                    "does not include",
+                    "exclu*",
+                    "pas inclus"
+                  ]
+                },
+                "tutorFeedback": "Ask the learner to justify why the stop value must be that number."
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "ex3-code-review",
+        "title": "Exercise 3 — Review your own code (screen share)",
+        "type": "code_review",
+        "difficulty": "hard",
+        "concepts": [
+          "accumulator-pattern"
+        ],
+        "prompt": "In your editor, write a loop that prints the even numbers from 2 to 10. Share your screen and walk the tutor through your code.",
+        "hints": [
+          "range accepts a third argument: the step.",
+          "Alternatively, loop over every number and test it with the modulo operator %."
+        ],
+        "hidden": {
+          "solution": {
+            "answer": "for n in range(2, 11, 2): print(n)",
+            "explanation": "A step of 2 starting at 2 with stop 11 yields 2, 4, 6, 8, 10. A modulo test (n % 2 == 0) is also valid."
+          },
+          "rubric": {
+            "criteria": [
+              {
+                "id": "even-strategy",
+                "description": "Uses a step of 2 or a modulo test to select even numbers",
+                "points": 50,
+                "match": {
+                  "kind": "keywords",
+                  "anyOf": [
+                    "step",
+                    "2 11 2",
+                    "modulo",
+                    "% 2",
+                    "mod 2",
+                    "pas de 2",
+                    "remainder",
+                    "reste"
+                  ]
+                },
+                "tutorFeedback": "Ask the learner how their code skips the odd numbers."
+              },
+              {
+                "id": "includes-ten",
+                "description": "Makes sure 10 is included (stop beyond 10)",
+                "points": 30,
+                "match": {
+                  "kind": "keywords",
+                  "anyOf": [
+                    "11",
+                    "includes 10",
+                    "include 10",
+                    "10 included",
+                    "10 is printed",
+                    "inclus"
+                  ]
+                },
+                "tutorFeedback": "Ask the learner to check whether 10 is really printed by their loop."
+              },
+              {
+                "id": "explains",
+                "description": "Explains the loop in their own words",
+                "points": 20,
+                "match": {
+                  "kind": "keywords",
+                  "anyOf": [
+                    "each",
+                    "every",
+                    "iteration",
+                    "loop",
+                    "chaque",
+                    "boucle"
+                  ]
+                },
+                "tutorFeedback": "Ask the learner to explain, step by step, what the loop does."
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

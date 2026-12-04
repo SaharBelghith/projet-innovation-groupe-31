@@ -1,0 +1,185 @@
+openapi: 3.1.0
+info:
+  title: Mobiletic AI Video Tutor API
+  version: 1.0.0
+  description: |
+    Host LMS backends create isolated tutor sessions and receive xAPI statements server-to-server.
+    The learner's browser only ever receives a temporary, single-use launch URL.
+servers:
+  - url: http://localhost:4000
+components:
+  securitySchemes:
+    hostApiKey:
+      type: http
+      scheme: bearer
+      description: Host platform API key (server-to-server only; never send it to a browser).
+    sessionAccessToken:
+      type: http
+      scheme: bearer
+      description: Session-bound token returned by /launch. Kept in tutor iframe memory only. For progression routes it stays valid (read-only) for 10 minutes after the session ends.
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, example: invalid_payload }
+            message: { type: string }
+            details:
+              type: array
+              items: { type: object, properties: { path: { type: string }, message: { type: string } } }
+    CreateSessionRequest:
+      $ref: "./schemas/create-session-request.schema.json"
+    CreateSessionResponse:
+      type: object
+      required: [sessionId, launchUrl, launchExpiresAt, expiresAt]
+      properties:
+        sessionId: { type: string, format: uuid }
+        launchUrl: { type: string, example: "http://localhost:5174/#launch=Q2x...43chars" }
+        launchExpiresAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+    XapiStatement:
+      $ref: "./schemas/xapi-statement.schema.json"
+paths:
+  /api/v1/sessions:
+    post:
+      summary: Create a tutor session (host backend → tutor API)
+      security: [{ hostApiKey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateSessionRequest" }
+      responses:
+        "201":
+          description: Session created. Open `launchUrl` in an iframe with allow="microphone; display-capture".
+          content: { application/json: { schema: { $ref: "#/components/schemas/CreateSessionResponse" } } }
+        "401": { description: Missing/invalid host API key, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "422": { description: Invalid config/content JSON or callback origin not registered, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "429": { description: Rate limited }
+  /api/v1/sessions/{id}/end:
+    post:
+      summary: Terminate a session (host backend). Emits `completed` if it was launched, then purges session data.
+      security: [{ hostApiKey: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        "204": { description: Ended }
+        "404": { description: Unknown session or not owned by this host }
+  /api/v1/launch:
+    post:
+      summary: Redeem a single-use launch token (tutor iframe)
+      description: The token is read from the launch URL fragment. Redeeming it twice, or after `launchExpiresAt`, fails.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [launchToken], properties: { launchToken: { type: string } } }
+      responses:
+        "200":
+          description: Learner-safe session view (no solutions, rubrics, hints, callback or host data) + session access token.
+        "404": { description: Invalid or already used }
+        "410": { description: Expired }
+  /api/v1/session:
+    get:
+      summary: Learner-safe session view and progress
+      security: [{ sessionAccessToken: [] }]
+      responses: { "200": { description: OK }, "401": { description: Invalid/expired } }
+  /api/v1/session/end:
+    post:
+      summary: End the session from the tutor iframe
+      security: [{ sessionAccessToken: [] }]
+      responses: { "204": { description: Ended } }
+  /api/v1/live:
+    get:
+      summary: WebSocket — real-time tutor channel
+      description: |
+        Upgrade to WebSocket. Origin must be the tutor origin. First message: `{"type":"auth","accessToken":"..."}`.
+        Client → server: audio (base64 PCM16 16 kHz), audioStreamEnd, video (base64 JPEG, ≤1 fps per source, source screen|camera), text, focus, interrupt, metric, end.
+        Server → client: ready, audio (base64 PCM16 24 kHz), avatar_frame, avatar (unavailable → fallback), transcript, interrupted, turnComplete, progress, status, error, ended,
+        progression ({events, summary}: XP/level/streak/challenge updates after each verified learning event).
+        See packages/shared/src/protocol.ts. No message type can set scores or emit xAPI.
+      responses: { "101": { description: Switching protocols } }
+  /api/v1/session/progression:
+    get:
+      summary: Learner's own progression summary (level, XP, streak, 7-day view, daily/weekly challenges, recent XP, achievements, levels)
+      description: Read-only. All values are computed server-side from verified learning events; there is no route that accepts XP or completions.
+      security: [{ sessionAccessToken: [] }]
+      responses: { "200": { description: ProgressionSummary (packages/shared/src/progression.ts) }, "401": { description: Invalid/expired }, "404": { description: No progress yet } }
+  /api/v1/session/progression/xp:
+    get:
+      summary: XP ledger (newest first)
+      security: [{ sessionAccessToken: [] }]
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: before, in: query, schema: { type: integer }, description: id cursor }
+      responses: { "200": { description: "{total, entries[]}" } }
+  /api/v1/session/progression/streak:
+    get:
+      summary: Current/longest streak, status, freezes, milestones, last 7 days
+      security: [{ sessionAccessToken: [] }]
+      responses: { "200": { description: OK } }
+  /api/v1/session/progression/calendar:
+    get:
+      summary: Activity calendar in the learner's time zone
+      security: [{ sessionAccessToken: [] }]
+      parameters: [{ name: days, in: query, schema: { type: integer, minimum: 1, maximum: 366, default: 30 } }]
+      responses: { "200": { description: "{timezone, today, days[{date, activities, state}]}" } }
+  /api/v1/session/progression/challenges:
+    get:
+      summary: Challenges with progress (default status=active)
+      security: [{ sessionAccessToken: [] }]
+      parameters:
+        - { name: period, in: query, schema: { type: string, enum: [daily, weekly] } }
+        - { name: status, in: query, schema: { type: string, enum: [active, completed, expired, all] } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses: { "200": { description: "{challenges[]}" } }
+  /api/v1/session/progression/challenges/completed:
+    get:
+      summary: Completed challenges
+      security: [{ sessionAccessToken: [] }]
+      responses: { "200": { description: "{challenges[]}" } }
+  /api/v1/session/progression/achievements:
+    get:
+      summary: Recent achievements (level-ups, streak milestones, challenges, lessons, weekly sweep)
+      security: [{ sessionAccessToken: [] }]
+      responses: { "200": { description: "{achievements[]}" } }
+  /api/v1/session/progression/achievements/ack:
+    post:
+      summary: Mark celebrations as shown (display state only)
+      security: [{ sessionAccessToken: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, required: [ids], properties: { ids: { type: array, items: { type: integer }, maxItems: 100 } } } } }
+      responses: { "200": { description: "{acknowledged}" }, "400": { description: Invalid body } }
+  /api/v1/session/progression/levels:
+    get:
+      summary: Level definitions
+      security: [{ sessionAccessToken: [] }]
+      responses: { "200": { description: "{levels[]}" } }
+  /api/v1/learners/{learnerId}/progression:
+    get:
+      summary: Host-scope progression summary for one of the host's learners
+      description: |
+        The same sub-resources as /api/v1/session/progression are available under this prefix
+        (/xp, /streak, /calendar, /challenges, /challenges/completed, /achievements, /achievements/ack, /levels).
+        A host can only address its own learners.
+      security: [{ hostApiKey: [] }]
+      parameters: [{ name: learnerId, in: path, required: true, schema: { type: string, pattern: "^[A-Za-z0-9_-]{8,128}$" } }]
+      responses: { "200": { description: ProgressionSummary }, "400": { description: Invalid learnerId }, "401": { description: Unauthorized }, "404": { description: No progress for this learner } }
+  /healthz:
+    get:
+      summary: Health check
+      responses: { "200": { description: OK } }
+webhooks:
+  xapiStatement:
+    post:
+      summary: xAPI statement delivered to config.callback.url (tutor API → host backend)
+      description: |
+        Headers: `X-Experience-API-Version: 1.0.3`, `X-Tutor-Signature: t=<unix>,v1=<hex HMAC-SHA256(webhookSecret, t + "." + rawBody)>`.
+        Verify the signature (±5 min) and de-duplicate by statement `id`. Respond 2xx (or 409 if already stored).
+        5xx/408/429/network errors are retried with backoff (1 s, 5 s, 30 s, 2 min, 10 min, 30 min).
+      requestBody:
+        content: { application/json: { schema: { $ref: "#/components/schemas/XapiStatement" } } }
+      responses: { "200": { description: Stored } }

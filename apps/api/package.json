@@ -1,0 +1,20 @@
+{
+  "name": "@tutor/api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --include ../../.env src/server.ts",
+    "start": "tsx src/server.ts"
+  },
+  "dependencies": {
+    "@fastify/websocket": "^11.0.0",
+    "@google/genai": "^1.0.0",
+    "@tutor/shared": "*",
+    "fastify": "^5.3.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.5.0"
+  }
+}

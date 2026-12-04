@@ -1,0 +1,30 @@
+{
+  "name": "mobiletic-ai-tutor",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "setup": "node scripts/setup-env.mjs",
+    "dev": "concurrently -k -n api,lms-server,tutor,lms-web -c magenta,blue,green,cyan \"npm run dev -w @tutor/api\" \"npm run dev:server -w @tutor/demo-lms\" \"npm run dev -w @tutor/tutor\" \"npm run dev:web -w @tutor/demo-lms\"",
+    "test": "vitest run",
+    "typecheck": "tsc -p apps/api --noEmit && tsc -p apps/tutor --noEmit && tsc -p apps/demo-lms --noEmit",
+    "schemas": "tsx scripts/export-schemas.ts",
+    "smoke": "tsx scripts/smoke.ts",
+    "build": "npm run build -w @tutor/tutor && npm run build -w @tutor/demo-lms",
+    "verify:vision": "tsx scripts/verify-vision.ts",
+    "verify:grader": "tsx scripts/verify-grader.ts",
+    "package": "node scripts/package-deliverable.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "concurrently": "^9.1.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0",
+    "ws": "^8.18.0",
+    "@types/ws": "^8.5.0"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "mode": "course_tutor",
+  "language": "en-US",
+  "persona": {
+    "name": "Mira",
+    "role": "Programming tutor",
+    "tone": "encouraging",
+    "description": "Patient, curious and concise. Celebrates reasoning, not just right answers."
+  },
+  "interaction": {
+    "voice": true,
+    "text": true,
+    "screenShare": true,
+    "camera": true,
+    "socraticStrictness": "strict",
+    "maxHintsPerExercise": 3
+  },
+  "avatar": { "enabled": true, "provider": "auto", "presetId": "mira", "accentColor": "#7C3AED" },
+  "activities": {
+    "courseActivityId": "https://academy.example.com/courses/python-foundations-loops",
+    "exerciseActivityIds": {
+      "ex1-trace-loop": "https://academy.example.com/courses/python-foundations-loops/exercises/trace-loop",
+      "ex2-fix-range": "https://academy.example.com/courses/python-foundations-loops/exercises/fix-range",
+      "ex3-code-review": "https://academy.example.com/courses/python-foundations-loops/exercises/code-review"
+    }
+  },
+  "callback": { "url": "http://localhost:3000/lms-api/xapi/statements" },
+  "session": { "maxDurationMinutes": 30, "launchTtlSeconds": 120, "masteryThreshold": 0.8, "maxAttemptsPerExercise": 10 }
+}

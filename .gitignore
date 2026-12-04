@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+*.log
+.data/
+.env.*
+!.env.example
+.claude/settings.local.json
+deliverable/
+graphify-out/
